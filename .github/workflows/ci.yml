@@ -53,6 +53,8 @@ jobs:
         run: scripts/smoke.sh http://localhost:3000 "$(docker compose exec -T api node dist/keys.js ci)" "$(grep ^INGEST_TOKEN= .env | cut -d= -f2)"
       - name: Load the demo traffic
         run: docker compose --profile seed run --rm simulator
+      - name: Hourly snapshots for the trend charts
+        run: docker compose exec -T api node dist/backfill.js 168
       - name: Give the web app its API key
         run: |
           echo "WEB_API_KEY=$(docker compose exec -T api node dist/keys.js web)" >> .env
