@@ -9,7 +9,7 @@ if (!token) {
 
 // A small seeded generator, so every run tells the same story.
 let seed = 20261225;
-const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32);
+const rand = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 2 ** 32;
 const between = (a, b) => a + rand() * (b - a);
 
 // Mean anchorage wait 14 days ago and now (hours), ship arrivals per day, and which side the sea is on.
@@ -33,12 +33,24 @@ const positions = [];
 let ships = 0;
 const report = (ship, t, lat, lon, sog) => {
   if (t > now) return;
-  positions.push({ mmsi: ship.mmsi, ts: new Date(t).toISOString(), lat: +lat.toFixed(5), lon: +lon.toFixed(5), sog, name: ship.name, shipType: ship.type });
+  positions.push({
+    mmsi: ship.mmsi,
+    ts: new Date(t).toISOString(),
+    lat: +lat.toFixed(5),
+    lon: +lon.toFixed(5),
+    sog,
+    name: ship.name,
+    shipType: ship.type,
+  });
 };
 
 for (const p of PORTS) {
   for (let t = start + between(0, 24 / p.perDay) * H; t < now; t += between(0.4, 1.6) * (24 / p.perDay) * H) {
-    const ship = { mmsi: 140_000_000 + ++ships, name: `${WORDS[ships % WORDS.length]} ${["Star", "Trader", "Spirit", "Express"][ships % 4]} ${ships}`, type: TYPES[ships % TYPES.length] };
+    const ship = {
+      mmsi: 140_000_000 + ++ships,
+      name: `${WORDS[ships % WORDS.length]} ${["Star", "Trader", "Spirit", "Express"][ships % 4]} ${ships}`,
+      type: TYPES[ships % TYPES.length],
+    };
     const progress = (t - start) / (now - start);
     const wait = (p.from + (p.to - p.from) * progress) * between(0.5, 1.5);
     const berthed = t + wait * H;

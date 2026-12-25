@@ -5,7 +5,10 @@ const received = [];
 createServer((req, res) => {
   if (req.url === "/healthz") return void res.end("ok");
   if (req.url !== "/hook") return void res.writeHead(404).end();
-  if (req.method === "GET") return void res.writeHead(200, { "content-type": "application/json" }).end(JSON.stringify({ received: received.length, last: received.at(-1) ?? null }));
+  if (req.method === "GET")
+    return void res
+      .writeHead(200, { "content-type": "application/json" })
+      .end(JSON.stringify({ received: received.length, last: received.at(-1) ?? null }));
   let body = "";
   req.on("data", (c) => (body += c.length + body.length < 100_000 ? c : ""));
   req.on("end", () => {

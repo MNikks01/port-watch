@@ -43,7 +43,11 @@ export function forwarder() {
   const list = http.get(`${BASE}/v1/alerts?status=resolved&limit=25`, tagged("alerts"));
   check(list, ok("alerts"));
   const next = list.json("next");
-  if (next) check(http.get(`${BASE}/v1/alerts?status=resolved&limit=25&before=${next - Math.floor(Math.random() * 15000)}`, tagged("alerts")), ok("alerts"));
+  if (next)
+    check(
+      http.get(`${BASE}/v1/alerts?status=resolved&limit=25&before=${next - Math.floor(Math.random() * 15000)}`, tagged("alerts")),
+      ok("alerts"),
+    );
   check(http.get(`${BASE}/v1/watches?limit=50&offset=${Math.floor(Math.random() * 19) * 50}`, tagged("watches")), ok("watches"));
 }
 
@@ -68,6 +72,10 @@ export function feed() {
 
 export function watcher() {
   const mmsi = 180000000 + exec.scenario.iterationInTest;
-  const res = http.post(`${BASE}/v1/watches`, JSON.stringify({ kind: "vessel", mmsi, thresholdHours: 12, label: `load ${mmsi}` }), tagged("watch"));
+  const res = http.post(
+    `${BASE}/v1/watches`,
+    JSON.stringify({ kind: "vessel", mmsi, thresholdHours: 12, label: `load ${mmsi}` }),
+    tagged("watch"),
+  );
   check(res, ok("watch", 201));
 }
