@@ -1,0 +1,33 @@
+# Demo overlay: a webhook receiver at http://hook:8080/hook (apps/api/demo/hook.mjs), and a one-shot simulator that posts
+# 14 days of made-up AIS traffic for the eight ports (apps/api/demo/simulate.mjs). It lets the worker call plain-http,
+# private addresses, so never use it in production.
+# docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d
+# docker compose -f docker-compose.yml -f docker-compose.demo.yml --profile seed run --rm simulator
+x-demo: &demo
+  image: node:24-alpine@sha256:116b800c3754b440ee0aa3ed2f20f5bf3d99a554bfd9adeea09ea8017f6e85f5
+  volumes: ["./apps/api/demo:/demo:ro"]
+  user: node
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+
+services:
+  api:
+    environment: { ALLOW_PRIVATE_URLS: "true" }
+  worker:
+    environment: { ALLOW_PRIVATE_URLS: "true", STATS_INTERVAL_MS: "5000", POLL_INTERVAL_MS: "500" }
+  hook:
+    <<: *demo
+    command: ["node", "/demo/hook.mjs", "8080"]
+    ports: ["127.0.0.1:${HOOK_PORT:-8080}:8080"]
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 5s
+  simulator:
+    <<: *demo
+    command: ["node", "/demo/simulate.mjs", "http://api:3000"]
+    environment: { INGEST_TOKEN: "${INGEST_TOKEN:?set INGEST_TOKEN in .env}" }
+    restart: "no"
+    profiles: [seed]
+    depends_on:
+      api: { condition: service_healthy }
